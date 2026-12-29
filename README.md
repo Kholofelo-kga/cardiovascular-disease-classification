@@ -1,42 +1,31 @@
-# Cardiovascular disease classification analysis
+# Benchmarking myocardial infarction and coronary artery disease classification
 
-Research materials comparing Gradient Boosting, XGBoost, CatBoost and Extra Trees, with no balancing, class weighting and SMOTENC, on two public datasets.
+Code and results for PLOS ONE manuscript PONE-D-26-47798: *Benchmarking myocardial infarction and coronary artery disease classification: ensemble learning, class balancing and model interpretation*.
 
-## Status
+The analysis compares four ensembles (Random Forest, Extra Trees, XGBoost, CatBoost) with logistic regression and a shallow decision tree, under no balancing, class weighting and SMOTENC. The two datasets are separate benchmark tasks. Neither validates the other, and the results do not support clinical use.
 
-This is a draft research archive. The notebook is preserved as an executed working record, including historical retries and export errors. It has not been verified to run top to bottom in a fresh runtime. Resolve cell order, remove obsolete retries, pin dependencies and verify a clean run before the final publication release. The manuscript must be updated to match these results.
+## Data
 
-## Data sources
+Raw data are available from the original sources:
 
-- HDC: Maghdid, S. S., and Rashid, T. A. (2022), *An Extensive Dataset for the Heart Disease Classification System*, version 2. https://doi.org/10.17632/65gxgy2nmg.2 . Repository: https://data.mendeley.com/datasets/65gxgy2nmg/2 . The supplied Medicaldataset.arff was previously checked against the analysis CSV for matching values and record order.
-- Cleveland: UCI Heart Disease repository, https://archive.ics.uci.edu/dataset/45/heart+disease . Use processed.cleveland.data, containing 303 records.
+- HDC: Maghdid and Rashid, Mendeley Data, version 2. https://doi.org/10.17632/65gxgy2nmg.2
+- Cleveland: UCI Machine Learning Repository. https://archive.ics.uci.edu/dataset/45/heart+disease
 
-Raw datasets are obtained from their original repositories. Preserve original attribution and applicable dataset licences. The notebook expects the HDC CSV named `Heart Attack.csv` and the Cleveland file named `processed.cleveland.data`. HDC columns: age, gender, impluse, pressurehight, pressurelow, glucose, kcm, troponin, class. Labels are negative/positive. Cleveland has no header and uses ? for missing values; num > 0 is mapped to class 1.
+## Method
+
+- 5 x 5 repeated stratified nested cross-validation (25 outer folds) with a 5-fold inner grid search on ROC-AUC
+- Pipeline order: imputation, scaling, class balancing, one-hot encoding, classifier; fitted on training partitions only
+- Corrected resampled t-tests with Holm adjustment
+- Calibration, predictor ablation and SHAP (PermutationExplainer)
+- Base random seed: 42
+
+## Software
+
+Python 3.13, NumPy 2.4.6, pandas 2.2.3, SciPy 1.16.3, scikit-learn 1.6.1, imbalanced-learn 0.14.2, XGBoost 3.4.1, CatBoost 1.2.10, SHAP 0.54.1
 
 ## Contents
 
-- analysis_working_record.ipynb: original executed Colab notebook, unchanged.
-- cv_checkpoint/: split assignments, quality flags, baseline CV scores and recorded environment metadata.
-- tuning_results/: tuning comparisons, test predictions, confidence intervals, SHAP, permutation importance and exploratory sensitivity analyses.
-- tuning_results/HDC_lime_fidelity.csv and HDC_lime_coefficients.csv: recovered LIME exports, added to this package.
+- Analysis notebook
+- `results/`: cross-validation partitions, out-of-fold predictions, selected hyperparameters, statistical results, calibration, ablation, SHAP summaries and audit reports
 
-The previous archive's export_status.json was omitted because it predates recovery of the LIME files. The serialized model bundle is not included. Retained metadata files describe the original analysis checkpoint and may mention those original archive contents.
-
-## Main results
-
-Models were selected by training cross-validation ROC-AUC; test evaluation used threshold 0.50.
-
-| Dataset | Selected pipeline | Test n | ROC-AUC | Accuracy | Recall |
-|---|---|---:|---:|---:|---:|
-| HDC | XGBoost + SMOTENC | 264 | 0.9838 | 0.9811 | 0.9815 |
-| Cleveland | Extra Trees + class weighting | 61 | 0.9556 | 0.8852 | 0.9286 |
-
-The HDC LIME explanation has limited fidelity: model probability 0.9988, local approximation 0.6768, weighted R-squared 0.4204. It must not be presented as an accurate reconstruction. Sensitivity analyses are exploratory training-only analyses performed after the main test evaluation. These materials support research on recorded dataset labels, not prospective clinical deployment.
-
-## Reproduction and release checklist
-
-1. Obtain the source datasets and prepare the exact input names and formats above.
-2. Review the recorded package versions in the checkpoint metadata and notebook outputs.
-3. Clean the working notebook's retries and order; execute in a fresh Colab runtime and compare outputs.
-4. Select an appropriate licence for the original code; do not apply it to third-party datasets.
-5. Publish a versioned release and archive it with a persistent identifier, then update the manuscript's availability statement.
+Files from the originally submitted analysis (single 80/20 split, Gradient Boosting) are superseded. They remain available in the commit history.
